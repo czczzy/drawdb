@@ -24,6 +24,15 @@ import { isRtl } from "../../i18n/utils/rtl";
 import i18n from "../../i18n/i18n";
 import DBMLEditor from "./DBMLEditor";
 
+const LOCALOPS_PANELS = {
+  [Tab.TABLES]: "tables",
+  [Tab.RELATIONSHIPS]: "links",
+  [Tab.AREAS]: "areas",
+  [Tab.NOTES]: "notes",
+  [Tab.TYPES]: "types",
+  [Tab.ENUMS]: "enums",
+};
+
 export default function SidePanel({ width, resize, setResize }) {
   const { layout, setLayout } = useLayout();
   const { selectedElement, setSelectedElement } = useSelect();
@@ -94,6 +103,11 @@ export default function SidePanel({ width, resize, setResize }) {
     <div className="flex h-full">
       <div
         className="flex flex-col h-full relative border-r border-color"
+        data-lo-panel={
+          layout.dbmlEditor
+            ? "code"
+            : LOCALOPS_PANELS[selectedElement.currentTab] || "tables"
+        }
         style={{ width: `${width}px` }}
       >
         <div className="h-full flex-1 overflow-y-auto">

@@ -5,6 +5,7 @@ import { useDiagram, useSettings, useLayout, useSelect } from "../../hooks";
 import { useTranslation } from "react-i18next";
 import { SideSheet } from "@douyinfe/semi-ui";
 import RelationshipInfo from "../EditorSidePanel/RelationshipsTab/RelationshipInfo";
+import { anonToken, linkCode } from "../../localops-observer";
 
 const labelFontSize = 16;
 
@@ -117,9 +118,18 @@ export default function Relationship({ data }) {
 
   if (!pathValues) return null;
 
+  const linkSelected =
+    selectedElement.element === ObjectType.RELATIONSHIP &&
+    selectedElement.id === data.id;
+
   return (
     <>
-      <g className="select-none group" onDoubleClick={edit}>
+      <g
+        className="select-none group"
+        data-lo-link={linkCode(data.startTableId, data.endTableId, data.id)}
+        data-lo-selected={linkSelected ? anonToken("r", data.id) : undefined}
+        onDoubleClick={edit}
+      >
         {/* invisible wider path for better hover ux */}
         <path
           d={calcPath(pathValues, settings.tableWidth, 1, settings.showComments)}

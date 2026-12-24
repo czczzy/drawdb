@@ -52,6 +52,7 @@ export default function WorkSpace() {
   const [lastSaved, setLastSaved] = useState("");
   const [showSelectDbModal, setShowSelectDbModal] = useState(false);
   const [showRestoreModal, setShowRestoreModal] = useState(false);
+  const [editorArmed, setEditorArmed] = useState(false);
   const [selectedDb, setSelectedDb] = useState("");
   const { layout, setLayout } = useLayout();
   const { settings } = useSettings();
@@ -160,6 +161,7 @@ export default function WorkSpace() {
   ]);
 
   const load = useCallback(async () => {
+    let loaded = true;
     const loadLatestDiagram = async () => {
       await db.diagrams
         .orderBy("lastModified")
@@ -213,6 +215,7 @@ export default function WorkSpace() {
           }
         })
         .catch((error) => {
+          loaded = false;
           console.log(error);
         });
     };
@@ -220,7 +223,7 @@ export default function WorkSpace() {
     const loadDiagram = async (id) => {
       const diagram = await db.diagrams.where("diagramId").equals(id).first();
 
-      if (!diagram) return;
+      if (!diagram) { loaded = false; return; }
 
       if (diagram.database) {
         setDatabase(diagram.database);
@@ -315,6 +318,7 @@ export default function WorkSpace() {
           );
         }
       } else {
+        loaded = false;
         if (selectedDb === "") setShowSelectDbModal(true);
       }
     };
@@ -386,17 +390,17 @@ export default function WorkSpace() {
 
     if (!loadedDiagramId) {
       await loadLatestDiagram();
-      return;
+      return loaded;
     }
 
     if (isDiagram && loadedDiagramId) {
       await loadDiagram(loadedDiagramId);
-      return;
+      return loaded;
     }
 
     if (isTemplate && loadedDiagramId) {
       await loadTemplate(loadedDiagramId);
-      return;
+      return loaded;
     }
   }, [
     setTransform,
@@ -461,9 +465,15 @@ export default function WorkSpace() {
   }, [saveState, layout, save]);
 
   useEffect(() => {
+    let live = true;
+    setEditorArmed(false);
     document.title = "Editor | drawDB";
-
-    load();
+    Promise.resolve(load()).then((ready) => {
+      if (live) setEditorArmed(ready !== false);
+    }, () => { if (live) setEditorArmed(false); });
+    return () => {
+      live = false;
+    };
   }, [load]);
 
   return (
@@ -493,7 +503,11 @@ export default function WorkSpace() {
         )}
         <div className="relative w-full h-full overflow-hidden">
           <CanvasContextProvider className="h-full w-full">
-            <Canvas saveState={saveState} setSaveState={setSaveState} />
+            <Canvas
+              editorArmed={editorArmed}
+              saveState={saveState}
+              setSaveState={setSaveState}
+            />
           </CanvasContextProvider>
           {version && (
             <div className="absolute right-8 top-2 space-x-2">

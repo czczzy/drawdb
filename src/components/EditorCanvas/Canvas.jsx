@@ -32,8 +32,9 @@ import { areFieldsCompatible, getTableHeight } from "../../utils/utils";
 import { getRectFromEndpoints, isInsideRect } from "../../utils/rect";
 import { State, noteWidth } from "../../data/constants";
 import { nanoid } from "nanoid";
+import LocalOpsProbe from "../../localops-probe";
 
-export default function Canvas() {
+export default function Canvas({ editorArmed = false }) {
   const { t } = useTranslation();
 
   const canvasRef = useRef(null);
@@ -684,6 +685,10 @@ export default function Canvas() {
 
   return (
     <div className="grow h-full touch-none" id="canvas">
+      <LocalOpsProbe
+        armed={editorArmed}
+        tool={linking ? "link" : panning.isPanning ? "pan" : "select"}
+      />
       <div
         className="w-full h-full"
         style={{
@@ -693,6 +698,11 @@ export default function Canvas() {
       >
         <svg
           id="diagram"
+          data-lo-viewport="editor"
+          data-lo-tool={linking ? "link" : panning.isPanning ? "pan" : "select"}
+          data-lo-zoom={transform.zoom}
+          data-lo-panx={transform.pan.x}
+          data-lo-pany={transform.pan.y}
           ref={canvasRef}
           onPointerMove={handlePointerMove}
           onPointerDown={handlePointerDown}

@@ -23,6 +23,7 @@ import { resolveType } from "../../utils/customTypes";
 import { isRtl } from "../../i18n/utils/rtl";
 import i18n from "../../i18n/i18n";
 import { getCommentHeight, getTableHeight } from "../../utils/utils";
+import { anonToken } from "../../localops-observer";
 
 export default function Table({
   tableData,
@@ -139,6 +140,8 @@ export default function Table({
     <>
       <foreignObject
         key={tableData.id}
+        data-lo-object={anonToken("o", tableData.id)}
+        data-lo-selected={isSelected ? anonToken("o", tableData.id) : undefined}
         x={tableData.x}
         y={tableData.y}
         width={settings.tableWidth}

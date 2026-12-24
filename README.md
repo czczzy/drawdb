@@ -63,6 +63,10 @@ docker run -p 3000:80 drawdb
 
 If you want to enable sharing, set up the [server](https://github.com/drawdb-io/drawdb-server) and environment variables according to `.env.sample`. This is optional unless you need to share files.
 
+### LocalOps diagnostics
+
+When launched by LocalOps in managed Vite development mode, a collapsed diagnostic strip compares anonymous table, relationship, selection and viewport data with the current SVG. A home page or an unfinished render cannot verify an open diagram. The integration never requests a save, import or share. It reports a browser session, with no guarantee that changes have reached storage. Normal builds do not load the LocalOps plugin.
+
 ## Contributing
 
 Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on how to contribute to this project.
